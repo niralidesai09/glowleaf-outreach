@@ -1,103 +1,89 @@
-import Image from "next/image";
+import { listCampaigns, listRejections } from "@/lib/service";
+import { transport } from "@/lib/mailer";
+import UploadForm from "./upload-form";
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  let campaigns: Awaited<ReturnType<typeof listCampaigns>> = [] as never;
+  let rejections: Awaited<ReturnType<typeof listRejections>> = [] as never;
+  let dbError = "";
+  try {
+    [campaigns, rejections] = await Promise.all([listCampaigns(), listRejections()]);
+  } catch (e) {
+    dbError = String((e as Error)?.message ?? e);
+  }
+  const mode = transport();
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+    <div className="space-y-10">
+      <section className="grid gap-8 md:grid-cols-[1.1fr_1fr]">
+        <div>
+          <h1 className="text-3xl font-semibold tracking-tight">Lock a campaign in a day, not nine.</h1>
+          <p className="mt-3 max-w-prose text-stone-600">
+            Upload the campaign roster. Every creator is invited at their standard fee, replies are read and negotiated
+            within the approved maximum, anything outside the brief comes to you as an <b>ESCALATION</b>, and you get one{" "}
+            <b>Creator outreach summary</b> when every invitation is accounted for.
+          </p>
+          <ul className="mt-5 space-y-1.5 text-sm text-stone-600">
+            <li>• Never agrees above a creator&apos;s approved max. That rule lives in code, not in the AI.</li>
+            <li>• Exclusivity and ad-usage requests are neither agreed nor refused; they go to you.</li>
+            <li>• One counter, one clarification, one reminder. Opt-outs are never emailed again.</li>
+            <li>• A broken roster sends nothing to creators and tells you exactly what&apos;s wrong.</li>
+          </ul>
+          <p className="mt-5 text-xs text-stone-500">
+            Email mode: <b>{mode === "gmail" ? "live Gmail (real emails)" : "simulator (emails logged in the app only)"}</b>
+          </p>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+        <UploadForm />
+      </section>
+
+      {dbError && <p className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">Database unavailable: {dbError}</p>}
+
+      <section>
+        <h2 className="mb-3 text-lg font-semibold">Campaigns</h2>
+        {campaigns.length === 0 ? (
+          <p className="text-sm text-stone-500">No campaigns yet. Upload a roster to start.</p>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+            <table className="w-full text-sm">
+              <thead className="bg-stone-50 text-left text-stone-500">
+                <tr><th className="px-4 py-2">Uploaded</th><th className="px-4 py-2">File</th><th className="px-4 py-2">Ref</th><th className="px-4 py-2">Progress</th><th className="px-4 py-2">Confirmed</th><th className="px-4 py-2">Escalated</th><th className="px-4 py-2">Summary</th></tr>
+              </thead>
+              <tbody>
+                {campaigns.map((c) => (
+                  <tr key={c.id} className="border-t border-stone-100 hover:bg-stone-50">
+                    <td className="px-4 py-2 whitespace-nowrap"><a className="text-emerald-700 underline-offset-2 hover:underline" href={`/campaigns/${c.id}`}>{new Date(c.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}</a></td>
+                    <td className="px-4 py-2">{c.file_name}</td>
+                    <td className="px-4 py-2 font-mono text-xs">{c.ref}</td>
+                    <td className="px-4 py-2">{c.resolved}/{c.total}</td>
+                    <td className="px-4 py-2">{c.confirmed}</td>
+                    <td className="px-4 py-2">{c.escalated}</td>
+                    <td className="px-4 py-2">{c.summary_sent_at ? "Sent" : "Pending"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      {rejections.length > 0 && (
+        <section>
+          <h2 className="mb-3 text-lg font-semibold">Rejected uploads</h2>
+          <div className="space-y-2">
+            {rejections.map((r) => (
+              <details key={r.id} className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-2 text-sm">
+                <summary className="cursor-pointer">
+                  {new Date(r.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}: {r.file_name}: {r.errors.length} problem(s), nothing sent
+                  {r.notified.length ? `, manager told (${r.notified.join(", ")})` : ""}
+                </summary>
+                <ul className="mt-2 list-disc pl-5 text-amber-900">{r.errors.map((e: string, i: number) => <li key={i}>{e}</li>)}</ul>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

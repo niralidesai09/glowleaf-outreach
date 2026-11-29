@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: ["imapflow", "nodemailer", "mailparser", "postgres", "xlsx"],
 };
 
 export default nextConfig;

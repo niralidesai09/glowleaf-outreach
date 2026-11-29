@@ -1,0 +1,17 @@
+name: scheduler-tick
+# Vercel's free plan only runs crons once a day, so GitHub runs the scheduler every 5 minutes:
+# read creator replies, send the one reminder, close silent invitations, send summaries.
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Call /api/tick
+        run: |
+          curl -fsS -m 90 -X POST "${APP_URL:-https://glowleaf-outreach.vercel.app}/api/tick" || echo "tick failed (will retry next run)"
+        env:
+          APP_URL: ${{ vars.APP_URL }}
