@@ -83,7 +83,16 @@ export function newText(text: string): string {
 }
 
 /** Reads unread inbox mail. Marks each message seen only after `handle` succeeds. */
-export async function readInbox(handle: (m: InMail) => Promise<void>, limit = 40): Promise<{ read: number; failed: number }> {
+/**
+ * Only Glowleaf mail is opened: unread messages whose subject carries an invite ID, bounce
+ * notices, or mail from a creator we are still waiting on. Anything else in the inbox
+ * (e.g. a personal or school account) is never fetched, logged or marked read.
+ */
+export async function readInbox(
+  handle: (m: InMail) => Promise<void>,
+  opts: { senders?: string[]; limit?: number } = {},
+): Promise<{ read: number; failed: number }> {
+  const limit = opts.limit ?? 40;
   if (transport() !== "gmail") return { read: 0, failed: 0 };
   const client = new ImapFlow({
     host: "imap.gmail.com",
@@ -96,7 +105,10 @@ export async function readInbox(handle: (m: InMail) => Promise<void>, limit = 40
   await client.connect();
   const lock = await client.getMailboxLock("INBOX");
   try {
-    const uids = ((await client.search({ seen: false }, { uid: true })) || []).slice(0, limit);
+    const since = new Date(Date.now() - 7 * 24 * 3600 * 1000);
+    const senders = [...new Set((opts.senders ?? []).map((x) => x.toLowerCase()).filter(Boolean))].slice(0, 200);
+    const or = [{ subject: "INV-" }, { from: "mailer-daemon" }, { from: "postmaster" }, ...senders.map((from) => ({ from }))];
+    const uids = ((await client.search({ seen: false, since, or }, { uid: true })) || []).sort((a, b) => a - b).slice(0, limit);
     for (const uid of uids) {
       const msg = await client.fetchOne(String(uid), { source: true }, { uid: true });
       if (!msg || !msg.source) continue;

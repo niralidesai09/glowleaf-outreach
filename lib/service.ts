@@ -272,7 +272,7 @@ export async function handleInbound(m: InboundInput): Promise<InboundResult> {
   const isBounce = BOUNCE_FROM.test(from) || BOUNCE_SUBJ.test(m.subject);
   const { inv, how } = await matchInvitation({ ...m, from });
   if (!inv) {
-    await event(null, null, isBounce ? "bounce_unmatched" : "unmatched_inbound", `${from}: ${m.subject.slice(0, 150)}`);
+    await event(null, null, isBounce ? "bounce_unmatched" : "unmatched_inbound", `Unmatched message from ${from}; left alone.`);
     return { matched: false, decision: "unmatched" };
   }
 
@@ -425,9 +425,10 @@ export async function tick() {
 
     // 1. Read replies.
     try {
+      const open = await db<{ creator_email: string }[]>`select distinct creator_email from gl_invitations where status = 'AWAITING_REPLY'`;
       out.inbox = await readInbox(async (m: InMail) => {
         await handleInbound({ from: m.from, subject: m.subject, text: m.text, messageId: m.messageId, inReplyTo: m.inReplyTo, references: m.references, transport: "gmail" });
-      });
+      }, { senders: open.map((r) => r.creator_email) });
     } catch (e) {
       await event(null, null, "inbox_error", String((e as Error)?.message ?? e).slice(0, 200));
     }
