@@ -12,6 +12,6 @@ jobs:
     steps:
       - name: Call /api/tick
         run: |
-          curl -fsS -m 90 -X POST "${APP_URL:-https://glowleaf-outreach.vercel.app}/api/tick" || echo "tick failed (will retry next run)"
+          curl -fsS -m 90 -X POST "${APP_URL:-https://glowleaf-outreach-six.vercel.app}/api/tick" || echo "tick failed (will retry next run)"
         env:
           APP_URL: ${{ vars.APP_URL }}

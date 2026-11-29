@@ -2,7 +2,7 @@
 
 **MESA Term 2 · AI mid-term build (Section B): "Locking Creator Collaborations at Glowleaf"**
 
-Live app: https://glowleaf-outreach.vercel.app
+Live app: https://glowleaf-outreach-six.vercel.app
 
 The brand manager uploads one Excel roster. The system emails every creator their standard fee, reads replies in the creator's own words, negotiates strictly within the approved maximum, sends anything outside the brief to the manager as an `ESCALATION [INV-xxx]` email, and, once every invitation is accounted for, sends one `Creator outreach summary` email:
 

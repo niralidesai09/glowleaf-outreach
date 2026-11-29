@@ -16,7 +16,7 @@ export async function POST(req: NextRequest) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ ok: false, error: "campaign_id is required." }, { status: 400 });
   const t = timers();
   const minutes = Math.max(t.remind, t.noResp) + 1;
-  await sql()`update gl_invitations set awaiting_since = awaiting_since - make_interval(mins => ${minutes})
+  await sql()`update gl_invitations set awaiting_since = awaiting_since - make_interval(mins => ${minutes}::int)
               where campaign_id = ${id} and status = 'AWAITING_REPLY' and awaiting_since is not null`;
   return NextResponse.json({ ok: true, advanced_minutes: minutes, tick: await tick() });
 }

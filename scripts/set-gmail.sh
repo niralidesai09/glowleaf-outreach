@@ -21,4 +21,4 @@ done
 GMAIL_APP_PASSWORD=""
 echo "Saved to Vercel. Redeploying so the live app picks it up..."
 vercel --prod --yes >/dev/null
-echo "Done. Check https://glowleaf-outreach.vercel.app/api/health -> email_transport should be \"gmail\"."
+echo "Done. Check https://glowleaf-outreach-six.vercel.app/api/health -> email_transport should be \"gmail\"."
