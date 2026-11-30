@@ -1,5 +1,87 @@
 @import "tailwindcss";
 
-:root {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+@theme {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-serif), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: #faf7f2;
+  --color-card: #ffffff;
+  --color-ink: #1c2620;
+  --color-muted: #5b675f;
+  --color-faint: #8a948d;
+  --color-line: #e8e2d8;
+  --color-line-strong: #d9d1c4;
+
+  --color-leaf-50: #eef5f0;
+  --color-leaf-100: #dcebe1;
+  --color-leaf-200: #bcd8c5;
+  --color-leaf-400: #5e9a77;
+  --color-leaf-500: #3e7d5a;
+  --color-leaf-600: #2f6a4a;
+  --color-leaf-700: #24553b;
+  --color-leaf-900: #163626;
+
+  --color-blush-50: #fcf3ec;
+  --color-blush-100: #f6e3d6;
+  --color-blush-600: #a9552c;
+
+  --animate-rise: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade: fade 0.25s ease-out both;
+  --animate-drawer: drawer 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes drawer { from { transform: translateX(100%); } to { transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: scale(0.92) translateY(6px); } to { opacity: 1; transform: none; } }
+}
+
+html { background: var(--color-paper); color: var(--color-ink); scroll-behavior: smooth; }
+body { background: var(--color-paper); font-feature-settings: "ss01", "cv11"; }
+
+:focus-visible { outline: 2px solid var(--color-leaf-500); outline-offset: 2px; border-radius: 6px; }
+::selection { background: var(--color-leaf-100); }
+
+/* Staggered entrance for lists: set --i on each child. */
+.stagger > * { animation: rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 45ms); }
+
+/* Live dot */
+.live-dot { position: relative; }
+.live-dot::after {
+  content: ""; position: absolute; inset: -3px; border-radius: 999px; background: currentColor; opacity: 0.35;
+  animation: ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes ping { 75%, 100% { transform: scale(2.2); opacity: 0; } }
+
+/* Progress bar fill */
+.bar-seg { transition: flex-grow 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Falling leaves (celebration) */
+.leaf {
+  position: fixed; top: -8vh; left: var(--x); width: var(--s); height: var(--s); pointer-events: none;
+  animation: leaf-fall var(--d) cubic-bezier(0.35, 0.1, 0.6, 1) var(--delay) forwards;
+  opacity: 0;
+}
+@keyframes leaf-fall {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(var(--r)); }
+  8% { opacity: 1; }
+  50% { transform: translate3d(var(--sway), 55vh, 0) rotate(calc(var(--r) + 160deg)); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(calc(var(--sway) * -0.6), 115vh, 0) rotate(calc(var(--r) + 340deg)); }
+}
+
+/* Small leaf burst on a new deal */
+.burst > span {
+  position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; border-radius: 0 70% 0 70%;
+  background: var(--color-leaf-400); animation: burst 0.8s ease-out forwards;
+}
+@keyframes burst {
+  from { transform: translate(-50%, -50%) rotate(var(--a)) translateY(0); opacity: 1; }
+  to { transform: translate(-50%, -50%) rotate(var(--a)) translateY(-34px); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .leaf, .burst { display: none; }
 }

@@ -498,7 +498,10 @@ export async function listCampaigns() {
       count(i.*)::int as total,
       count(i.*) filter (where i.status in ('CONFIRMED','DECLINED','NO_RESPONSE','ESCALATED'))::int as resolved,
       count(i.*) filter (where i.status = 'CONFIRMED')::int as confirmed,
-      count(i.*) filter (where i.status = 'ESCALATED')::int as escalated
+      count(i.*) filter (where i.status = 'ESCALATED')::int as escalated,
+      count(i.*) filter (where i.status = 'DECLINED')::int as declined,
+      count(i.*) filter (where i.status = 'NO_RESPONSE')::int as no_response,
+      max(i.campaign_name) as campaign_name
     from gl_campaigns c left join gl_invitations i on i.campaign_id = c.id
     group by c.id order by c.created_at desc limit 50`;
 }

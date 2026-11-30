@@ -18,6 +18,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
         status: i.status, standard_fee: i.standard_fee, max_fee: i.max_fee, offered_fee: i.offered_fee, final_fee: i.final_fee,
         counter_used: i.counter_used, clarify_used: i.clarify_used, reminder_sent: i.reminder_sent, suppressed: i.suppressed,
         note: i.note, escalation_reason: i.escalation_reason, updated_at: i.updated_at,
+        campaign_name: i.campaign_name, niche: i.niche, manager_email: i.manager_email,
       })),
       messages: data.messages,
       events: data.events,

@@ -38,9 +38,16 @@ export interface OutMail {
   inReplyTo?: string | null;
 }
 
+export function isReservedTestAddress(addr: string): boolean {
+  const domain = addr.toLowerCase().trim().split("@")[1] ?? "";
+  return /^(.+\.)?example\.(com|org|net)$/.test(domain) || /\.(test|example|invalid|localhost)$/.test(domain);
+}
+
 /** Sends one email. Returns its Message-ID. Throws on failure (caller applies the retry table). */
 export async function sendMail(m: OutMail): Promise<{ messageId: string; transport: Transport }> {
-  const t = transport();
+  // Reserved test domains (RFC 2606: example.com, *.test, ...) can never receive mail, so they are
+  // always simulated: a real send would only bounce and wrongly mark the creator NO_RESPONSE.
+  const t: Transport = isReservedTestAddress(m.to) ? "sim" : transport();
   if (t === "sim") {
     return { messageId: `<sim-${crypto.randomUUID()}@glowleaf.sim>`, transport: t };
   }
