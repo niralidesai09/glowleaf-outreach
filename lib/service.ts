@@ -477,6 +477,23 @@ export async function tick() {
   return res ?? { skipped: "another tick is running" };
 }
 
+/**
+ * Backup scheduler: any page view or API read also runs the scheduler in the background,
+ * at most once a minute across all servers (the 'auto' row is a shared rate limit).
+ * The background job and the open dashboard remain the main triggers.
+ */
+export async function maybeAutoTick() {
+  try {
+    const got = await sql()`
+      insert into gl_lock (name, locked_until) values ('auto', now() + interval '60 seconds')
+      on conflict (name) do update set locked_until = excluded.locked_until where gl_lock.locked_until < now()
+      returning name`;
+    if (got.length) await tick();
+  } catch (e) {
+    console.error("auto tick failed", (e as Error)?.message);
+  }
+}
+
 // ---------- read models for the UI / API ----------
 
 export async function getCampaign(id: string) {

@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { maybeAutoTick } from "@/lib/service";
 import { NextRequest, NextResponse } from "next/server";
 import { createCampaign, listCampaigns, listRejections, withLock } from "@/lib/service";
 
@@ -58,6 +60,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET() {
+  after(maybeAutoTick);
   try {
     const [campaigns, rejections] = await Promise.all([listCampaigns(), listRejections()]);
     return NextResponse.json({ campaigns, rejections });

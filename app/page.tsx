@@ -1,9 +1,11 @@
 import Link from "next/link";
-import { listCampaigns, listRejections } from "@/lib/service";
+import { after } from "next/server";
+import { listCampaigns, listRejections, maybeAutoTick } from "@/lib/service";
 import UploadForm from "./upload-form";
 import { Icon, STATUS, ist } from "./ui";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 const STEPS = [
   { icon: "upload", title: "Upload the roster", body: "One Excel file with a Creators sheet and an Invitations sheet. A broken file is caught before anyone is emailed." },
@@ -19,6 +21,7 @@ const RULES = [
 ];
 
 export default async function Home() {
+  after(maybeAutoTick);
   let campaigns: Awaited<ReturnType<typeof listCampaigns>> = [] as never;
   let rejections: Awaited<ReturnType<typeof listRejections>> = [] as never;
   let dbError = "";

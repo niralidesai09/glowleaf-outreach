@@ -1,3 +1,5 @@
+import { after } from "next/server";
+import { maybeAutoTick } from "@/lib/service";
 import { NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { transport } from "@/lib/mailer";
@@ -5,8 +7,10 @@ import { timers } from "@/lib/service";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function GET() {
+  after(maybeAutoTick);
   let db = "ok";
   try {
     await sql()`select 1`;

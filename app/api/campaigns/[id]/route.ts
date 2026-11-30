@@ -1,10 +1,14 @@
+import { after } from "next/server";
+import { maybeAutoTick } from "@/lib/service";
 import { NextResponse } from "next/server";
 import { getCampaign } from "@/lib/service";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60;
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+  after(maybeAutoTick);
   try {
     const { id } = await params;
     const data = await getCampaign(id);
