@@ -1,17 +1,41 @@
 name: scheduler-tick
-# Vercel's free plan only runs crons once a day, so GitHub runs the scheduler every 5 minutes:
-# read creator replies, send the one reminder, close silent invitations, send summaries.
+# Vercel's free plan only runs crons once a day, and GitHub delays short scheduled jobs on new repos.
+# So one long-running job calls the scheduler every minute (read creator replies, send the one
+# reminder, close silent invitations, send summaries) and restarts itself before GitHub's 6-hour cap.
+# The 5-minute schedule is only a safety net to restart the loop if it ever stops.
 on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/tick.yml"]
+
+concurrency:
+  group: scheduler-loop
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: read
+
 jobs:
-  tick:
+  loop:
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 350
     steps:
-      - name: Call /api/tick
-        run: |
-          curl -fsS -m 90 -X POST "${APP_URL:-https://glowleaf-outreach-six.vercel.app}/api/tick" || echo "tick failed (will retry next run)"
+      - name: Call /api/tick every minute for ~5.5 hours
         env:
           APP_URL: ${{ vars.APP_URL }}
+        run: |
+          URL="${APP_URL:-https://glowleaf-outreach-six.vercel.app}/api/tick"
+          END=$((SECONDS + 330 * 60))
+          while [ $SECONDS -lt $END ]; do
+            curl -sS -m 70 -X POST "$URL" -o /dev/null -w "$(date -u +%H:%M:%S) tick %{http_code}\n" || echo "tick failed, retrying next minute"
+            sleep 60
+          done
+      - name: Start the next loop
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run tick.yml --repo "${{ github.repository }}" --ref main
