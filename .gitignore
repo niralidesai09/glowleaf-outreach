@@ -44,3 +44,4 @@ next-env.d.ts
 
 # course notes, not for the public repo
 /private
+demo-video/

@@ -48,7 +48,7 @@ export async function POST(req: NextRequest) {
         inReplyTo: lastOut?.message_id ?? null,
         transport: "sim",
       }),
-      25_000,
+      55_000,
     );
     if (!res) return NextResponse.json({ ok: false, error: "System busy, try again in a few seconds." }, { status: 503 });
     return NextResponse.json({ ok: true, ...res });

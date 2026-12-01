@@ -418,7 +418,7 @@ async function withLock<R>(fn: () => Promise<R>, waitMs = 0): Promise<R | null> 
 
 export { withLock };
 
-export async function tick() {
+export async function tick(waitMs = 0) {
   const res = await withLock(async () => {
     const out = { inbox: { read: 0, failed: 0 }, reminders: 0, no_response: 0, invites_retried: 0, escalations_resent: 0, summaries: 0 };
     const db = sql();
@@ -473,7 +473,7 @@ export async function tick() {
     for (const c of open) if (await maybeSendSummary(c.id)) out.summaries++;
 
     return out;
-  });
+  }, waitMs);
   return res ?? { skipped: "another tick is running" };
 }
 

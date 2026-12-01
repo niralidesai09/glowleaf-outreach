@@ -18,5 +18,5 @@ export async function POST(req: NextRequest) {
   const minutes = Math.max(t.remind, t.noResp) + 1;
   await sql()`update gl_invitations set awaiting_since = awaiting_since - make_interval(mins => ${minutes}::int)
               where campaign_id = ${id} and status = 'AWAITING_REPLY' and awaiting_since is not null`;
-  return NextResponse.json({ ok: true, advanced_minutes: minutes, tick: await tick() });
+  return NextResponse.json({ ok: true, advanced_minutes: minutes, tick: await tick(45_000) });
 }
